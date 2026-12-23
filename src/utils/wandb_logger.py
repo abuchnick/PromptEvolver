@@ -56,12 +56,6 @@ class WandBLogger:
             self.enabled = False
             return
 
-        # Use offline mode when disabled (still logs locally, avoids needing guards everywhere)
-        if not self.enabled:
-            import os
-
-            os.environ["WANDB_MODE"] = "offline"
-
         # Initialize wandb run
         try:
             self.run = self.wandb.init(
@@ -72,7 +66,8 @@ class WandBLogger:
                 tags=tags or [],
                 config=config or {},
                 reinit="finish_previous",  # Allow multiple runs in same process
-                mode="offline" if not self.enabled else "online",
+                # "disabled" makes every wandb call a no-op
+                mode="online" if self.enabled else "disabled",
             )
             # Define custom metrics to use generation as x-axis instead of global step
             # This avoids "step must be monotonically increasing" warnings when

@@ -21,6 +21,8 @@ python -m venv .venv-vllm
 The answering and judging model is InternVL3.5-30B-A3B. In bfloat16 the weights take about 60 GB, so
 use one large GPU.
 
+If vLLM fails while it compiles FlashInfer kernels, run `export VLLM_USE_FLASHINFER_MOE_FP16=0` first.
+
 ## Fine-grained evaluation
 
 First run both methods on the same image list (see the main README). Each needs 3 images per prompt
