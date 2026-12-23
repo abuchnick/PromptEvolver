@@ -1096,7 +1096,7 @@ class Qwen3VLThinkingCaptioner(BaseVLMCaptioner):
 class Gemma3VLCaptioner(BaseVLMCaptioner):
     """Gemma 3 12B-IT multimodal captioner (Google, March 2025).
 
-    Used for the cross-VLM-family rebuttal experiment.
+    Used for the cross-VLM-family experiment.
     """
 
     uses_device_map_auto = True
