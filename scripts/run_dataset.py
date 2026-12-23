@@ -560,7 +560,7 @@ def process_dataset(args: argparse.Namespace):
         print(f"[{img_num}/{total}] Processing: {img_path}")
         print("=" * 60 + "\n")
 
-        # Skip already-processed images (enables safe restarts / SLURM requeue)
+        # Skip already-processed images (enables safe restarts)
         image_output_dir = base_output_dir / f"batch_image_{idx:03d}"
         results_file = image_output_dir / f"image_{idx:03d}" / "results.json"
         if results_file.exists():
