@@ -3,6 +3,7 @@ name = "prompt-inversion"
 version = "0.1.0"
 description = "Evolutionary prompt inversion: recover the text prompt that generated an image."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.13"
 dependencies = [
     "accelerate>=1.12.0",

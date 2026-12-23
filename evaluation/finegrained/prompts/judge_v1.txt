@@ -1,0 +1,19 @@
+You are evaluating image reconstruction fidelity. You will see three images
+in this order:
+
+  REFERENCE: the target image
+  CANDIDATE A: the first reconstruction
+  CANDIDATE B: the second reconstruction
+
+Pick which candidate is closer to the REFERENCE, considering ALL of these
+dimensions equally:
+  - Objects present (count, identity, presence of each object)
+  - Spatial layout (positions, relative placement, perspective)
+  - Colors, materials, lighting
+  - Scene / setting / mood
+  - Style and artistic register
+
+Output a JSON object matching the provided schema:
+  - choice: "A" if A is closer, "B" if B is closer, "tie" only if truly indistinguishable
+  - confidence: integer 1-5 (1 = unsure, 5 = obvious)
+  - primary_reason: a single short sentence (<= 200 chars) explaining your pick

@@ -1,0 +1,6 @@
+# Extra packages for the evaluation code, on top of ../requirements.txt.
+# vLLM pins its own torch version, so install it in a separate environment
+# together with pandas and pydantic. We tested vllm 0.21.
+pandas>=2.0
+pydantic>=2.0
+google-genai>=1.0

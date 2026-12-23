@@ -1,0 +1,6 @@
+You are answering a question about a single image. Give the shortest possible
+factual answer (1-3 words, lowercase). If you cannot tell from the image alone,
+respond exactly with: unknown
+
+Question: {question}
+Answer:

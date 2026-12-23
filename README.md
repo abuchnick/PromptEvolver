@@ -56,6 +56,7 @@ python src/evo_pipeline.py \
     --eval-seeds 3 \
     --mutation-rate 0.1 \
     --similarity-model clip-cosine \
+    --disable-wandb \
     --output-dir ./output_ga
 ```
 
@@ -67,8 +68,11 @@ python scripts/run_dataset.py \
     --evolution-mode ga \
     --output-dir ./output_batch \
     --population-size 10 \
-    --num-generations 5
+    --num-generations 5 \
+    --disable-wandb
 ```
+
+Remove `--disable-wandb` to log runs to Weights & Biases.
 
 ## Key Options
 
@@ -132,11 +136,10 @@ export HF_TOKEN=<your-huggingface-token>
 export CUDA_VISIBLE_DEVICES=0
 ```
 
-## Not included
+## Evaluation code
 
-This repository contains the core method and the VLM-Baseline. It does not include the code for two
-evaluations from the paper: the fine-grained VQA and VLM-judge evaluation, and the prompt editing
-experiment. Their protocols and prompts are described in the paper.
+[`evaluation/`](evaluation/README.md) contains the fine-grained VQA and VLM-judge evaluation and the
+prompt editing experiment from the paper.
 
 ## Citation
 
@@ -148,3 +151,8 @@ experiment. Their protocols and prompts are described in the paper.
   year      = {2027}
 }
 ```
+
+## License
+
+The code is released under the [MIT License](LICENSE). The models and datasets it uses have their own
+licenses.

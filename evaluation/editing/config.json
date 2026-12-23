@@ -1,0 +1,14 @@
+[
+  {"tag": "jacket",   "object": "jacket",        "src_color": "red",    "dst_color": "blue"},
+  {"tag": "car",       "object": "sports car",    "src_color": "yellow", "dst_color": "blue"},
+  {"tag": "backpack",  "object": "backpack",      "src_color": "green",  "dst_color": "red"},
+  {"tag": "mug",       "object": "coffee mug",    "src_color": "blue",   "dst_color": "red"},
+  {"tag": "sneaker",   "object": "sneaker",       "src_color": "orange", "dst_color": "green"},
+  {"tag": "vase",      "object": "ceramic vase",  "src_color": "green",  "dst_color": "purple"},
+  {"tag": "cap",       "object": "baseball cap",  "src_color": "red",    "dst_color": "green"},
+  {"tag": "guitar",    "object": "electric guitar","src_color": "blue",  "dst_color": "red"},
+  {"tag": "bicycle",   "object": "bicycle",       "src_color": "pink",   "dst_color": "black"},
+  {"tag": "chair",     "object": "office chair",  "src_color": "red",    "dst_color": "blue"},
+  {"tag": "umbrella",  "object": "umbrella",      "src_color": "yellow", "dst_color": "purple"},
+  {"tag": "teapot",    "object": "teapot",        "src_color": "green",  "dst_color": "red"}
+]

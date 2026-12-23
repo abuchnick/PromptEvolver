@@ -1,0 +1,8 @@
+Question: {question}
+Gold answer: {gold}
+Acceptable variants: {aliases}
+Predicted answer: {predicted}
+
+Is the predicted answer semantically equivalent to the gold,
+treating the listed variants as acceptable equivalents?
+Answer only "yes" or "no".
