@@ -1,0 +1,31 @@
+# Core dependencies
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+pillow>=9.5.0
+tqdm>=4.65.0
+
+# Transformers and models (>=4.50 required for gemma-3-12b)
+transformers>=4.50.0
+diffusers>=0.25.0
+accelerate>=0.20.0
+safetensors>=0.3.1
+
+# Model-specific dependencies
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+
+# Utilities
+scipy>=1.10.0
+huggingface-hub>=0.16.0
+
+# Similarity metrics
+open_clip_torch>=2.20.0
+dreamsim>=0.1.0
+
+# Logging (wandb support)
+wandb>=0.23.0
+
+# Optional: faster inference / lower VRAM
+xformers>=0.0.20
+bitsandbytes>=0.41.0

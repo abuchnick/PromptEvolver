@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptEvolver: Prompt Inversion through Evolutionary Optimization in Natural-Language Space</title>
+<meta name="description" content="PromptEvolver finds a readable prompt that makes a text-to-image model recreate a given image. A vision-language model evolves the prompts, and only the generated images are needed. WACV 2027.">
+<link rel="canonical" href="https://abuchnick.github.io/PromptEvolver/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://abuchnick.github.io/PromptEvolver/">
+<meta property="og:title" content="PromptEvolver: Prompt Inversion through Evolutionary Optimization in Natural-Language Space"><meta property="og:description" content="PromptEvolver finds a readable prompt that makes a text-to-image model recreate a given image. A vision-language model evolves the prompts, and only the generated images are needed. WACV 2027.">
+<meta property="og:image" content="https://abuchnick.github.io/PromptEvolver/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="PromptEvolver: Prompt Inversion through Evolutionary Optimization in Natural-Language Space"><meta name="citation_author" content="Buchnick, Asaf"><meta name="citation_author" content="Shamsian, Aviv"><meta name="citation_author" content="Navon, Aviv"><meta name="citation_author" content="Fetaya, Ethan"><meta name="citation_publication_date" content="2027"><meta name="citation_arxiv_id" content="2604.06061">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/SourceSans3-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:SrcSans;src:url(fonts/SourceSans3-normal-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:SrcSerif;src:url(fonts/SourceSerif4-normal-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#17212b;--mut:#55626e;--rule:#c3cbd2;--ours:#0a5a9c;--tint:#e6f0f8;--base:#a8402f;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 1.125rem/1.6 SrcSans,system-ui,sans-serif}
+::selection{background:var(--ours);color:#fff}
+a{color:var(--ours);text-underline-offset:.18em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--ours);outline-offset:3px}
+img,svg{display:block;max-width:100%;height:auto}
+.w{max-width:1160px;margin:0 auto;padding:0 24px}
+.o{color:var(--ours)}.m{color:var(--mut)}
+h1,h2{line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(1.6rem,2.5vw,2.05rem);font-weight:600;line-height:1.22}
+h1 span{display:block;color:var(--ours);font-size:clamp(3rem,6.1vw,4.9rem);font-weight:750;letter-spacing:-.025em;line-height:1;margin-bottom:.22em}
+h2{font-size:clamp(1.75rem,3.2vw,2.4rem);font-weight:700;letter-spacing:-.012em;margin-bottom:.5em}
+section{padding:72px 0 0}
+section>.w>p{max-width:70ch}p+p{margin-top:1em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:48px}
+.au{margin-top:1.4rem;line-height:1.5}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:1.7rem;list-style:none}
+.links a{display:block;padding:9px 20px;border:1.5px solid var(--ours);border-radius:5px;font-weight:650;text-decoration:none;transition:background .15s,color .15s}
+.links a:hover{background:var(--tint)}.links li:first-child a{background:var(--ours);color:#fff}.links li:first-child a:hover{background:#084a80}
+.logos{display:flex;gap:30px;align-items:center;margin-top:2.2rem}.logos img{height:50px;width:auto}
+.mos{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}
+.mos span{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-weight:650;font-size:1rem;padding-left:4px}
+.vid{display:block;position:relative;aspect-ratio:16/9;max-width:960px;border:1px solid var(--rule);background:#fff}
+.vid img,.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vid i{position:absolute;right:20px;bottom:20px;display:flex;align-items:center;gap:12px;background:var(--ours);color:#fff;font-style:normal;font-weight:650;padding:12px 22px 12px 18px;border-radius:5px;transition:background .15s}.vid:hover i{background:#084a80}
+.dia{margin-top:28px;overflow-x:auto}.dia img{min-width:760px;width:100%}
+.steps{list-style-position:outside;padding-left:1.3em;columns:2;column-gap:56px;margin-top:28px}.steps li{break-inside:avoid;margin-bottom:.9em;padding-left:.2em}.steps li::marker{font-weight:700;color:var(--ours)}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 24px}
+[role=tab]{display:flex;align-items:center;gap:12px;font:inherit;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--rule);border-radius:5px;padding:5px 18px 5px 5px;cursor:pointer}
+[role=tab] img{width:46px;height:46px;border-radius:2px}[role=tab]:hover{border-color:var(--ours)}[role=tab][aria-selected=true]{border-color:var(--ours);background:var(--tint);color:var(--ours)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.trio[hidden]{display:none}.trio+.trio{margin-top:40px}.js .trio+.trio{margin-top:0}
+.trio img{width:100%}figcaption strong{display:block;margin-top:12px;font-weight:650;font-size:1.15rem}
+.q{font-family:SrcSerif,Georgia,serif;font-size:1.02rem;line-height:1.55;margin-top:6px}.q b{color:var(--ours);font-weight:650}.q b.r{color:var(--base)}
+.res{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;align-items:start;margin-top:28px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}caption{text-align:left;padding-bottom:10px;font-size:1rem}
+th,td{padding:7px 6px;text-align:right;font-weight:400;white-space:nowrap}th:first-child{text-align:left}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);font-weight:650}.sep>*{border-top:1px solid var(--rule)}
+.base>*{color:var(--base);font-weight:600}.ours>*{color:var(--ours);font-weight:700;background:var(--tint);border-top:1px solid var(--rule);border-bottom:2px solid var(--ink);padding-top:11px;padding-bottom:11px}
+.note{font-size:1rem;margin-top:14px}
+.key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:1rem;margin-bottom:8px}.key li{display:flex;align-items:center;gap:8px}
+.chart text{font:14px SrcSans,sans-serif;fill:var(--mut)}.chart .ax{fill:var(--ink)}.chart figcaption{font-size:1rem;margin-top:8px}
+.cmp{margin-top:44px;max-width:820px}.cmp td{font-size:1.35rem}.cmp thead th{padding-bottom:9px}.cmp tbody tr>*{border-bottom:1px solid var(--rule);padding-top:12px;padding-bottom:12px}.cmp tbody tr:last-child>*{border-bottom:2px solid var(--ink)}
+.cmp th[scope=row]{font-weight:650;white-space:normal}.cmp th small{display:block;font-size:1rem;font-weight:400;color:var(--mut)}.cmp td:nth-child(2){color:var(--ours);font-weight:700}.cmp td:nth-child(3){color:var(--base)}
+.bib{position:relative;background:#f4f6f8;border-radius:5px;max-width:820px}.bib pre{padding:22px 24px;overflow-x:auto;font:.95rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bib button{position:absolute;top:12px;right:12px;font:inherit;font-size:1rem;font-weight:650;color:var(--ours);background:#fff;border:1.5px solid var(--ours);border-radius:5px;padding:4px 14px;cursor:pointer}.bib button:hover{background:var(--tint)}
+sup{line-height:0}footer{margin-top:88px;border-top:1px solid var(--rule);padding:26px 0 40px;color:var(--mut);font-size:1rem}
+@media(max-width:900px){.hero,.res{grid-template-columns:minmax(0,1fr);gap:40px}.hero{padding-top:32px}.steps{columns:1}section{padding-top:56px}}
+@media(max-width:640px){.w{padding:0 18px}.trio{grid-template-columns:minmax(0,1fr)}.trio figure{max-width:440px}[role=tablist]{display:grid;grid-template-columns:1fr 1fr}.links a{padding:9px 16px}.logos img{height:42px}.mos span{font-size:.78rem;padding-left:2px}.res table{font-size:.88rem}.res caption{font-size:1rem}.res th,.res td{padding-left:2px;padding-right:2px}.cmp thead th{font-size:1rem}.cmp td{font-size:1.2rem}.cmp th,.cmp td{padding-left:3px;padding-right:3px}.vid i{right:10px;bottom:10px;padding:8px 14px 8px 12px}.bib pre{padding-top:60px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="w hero">
+  <div>
+    <h1><span>PromptEvolver</span> Prompt Inversion through Evolutionary Optimization in Natural-Language Space</h1>
+    <p class="au"><strong>Asaf Buchnick, Aviv Shamsian, Aviv Navon, Ethan Fetaya</strong><br><span class="m">Bar-Ilan University. WACV 2027.</span></p>
+    <ul class="links"><li><a href="https://arxiv.org/abs/2604.06061">Paper</a></li><li><a href="https://github.com/abuchnick/PromptEvolver">Code</a></li><li><a href="#video">Video</a></li><li><a href="#cite">Cite</a></li></ul>
+    <div class="logos"><img src="img/biu_logo.png" alt="Bar-Ilan University" width="430" height="160"><img src="img/wacv_logo.png" alt="WACV 2027" width="427" height="160"></div>
+  </div>
+  <div class="mos">
+    <span>Target images</span><img src="img/242_target.webp" alt="Target image: a person doing a backflip on a slackline by a lake" width="800" height="800"><img src="img/408_target.webp" alt="Target image: sausages on a green outdoor grill" width="800" height="800">
+    <span class="o">Generated from our prompts</span><img src="img/242_ours.webp" alt="Image generated from our prompt for the slackline photo" width="800" height="800"><img src="img/408_ours.webp" alt="Image generated from our prompt for the grill photo" width="800" height="800">
+  </div>
+</header>
+<main>
+<section><div class="w">
+  <h2>Which prompt recreates this image?</h2>
+  <p>Given a target image, prompt inversion looks for a text prompt that makes a text-to-image model generate it again. Such a prompt helps to edit the image, to make variations of it, and to audit what a model can generate.</p>
+  <p>PromptEvolver runs a genetic algorithm over natural-language prompts. A vision-language model (VLM) writes, combines and edits the prompts, and it sees the target image at every step. The search needs no gradients and no training, only the images that the model returns.</p>
+</div></section>
+<section id="examples"><div class="w">
+  <h2>Evolution adds the missing details</h2>
+  <p><b class="o">Blue text</b> marks details that the best initial prompt did not have. Each generated image comes only from the text below it.</p>
+  <div role="tablist" aria-label="Choose an example"><button type="button" role="tab" id="t428" aria-controls="p428" aria-selected="true" tabindex="0"><img src="img/428_target.webp" alt="" width="56" height="56">Truck</button><button type="button" role="tab" id="t242" aria-controls="p242" aria-selected="false" tabindex="-1"><img src="img/242_target.webp" alt="" width="56" height="56">Slackline</button><button type="button" role="tab" id="t402" aria-controls="p402" aria-selected="false" tabindex="-1"><img src="img/402_target.webp" alt="" width="56" height="56">Signs</button><button type="button" role="tab" id="t408" aria-controls="p408" aria-selected="false" tabindex="-1"><img src="img/408_target.webp" alt="" width="56" height="56">Sausages</button></div>
+<div class="trio" role="tabpanel" id="p428" aria-labelledby="t428">
+  <figure><img src="img/428_target.webp" alt="Target image: a white skip hire truck" width="800" height="800" loading=lazy><figcaption><strong>Target image</strong><p class="m">From MS-COCO. This is the only input.</p></figcaption></figure>
+  <figure><img src="img/428_initial.webp" alt="Image generated from the best initial prompt: a white skip hire truck" width="800" height="800" loading=lazy><figcaption><strong>Best initial prompt</strong><p class="q">Texture and environment focus: A gritty, realistic depiction of a skip lorry on a muddy construction site. The white DAF truck, branded “Midlothian Skip Hire,” features a blue skip secured by chains. Overcast skies cast flat light, emphasizing worn tires, grime, and the industrial atmosphere of the setting.</p></figcaption></figure>
+  <figure><img src="img/428_ours.webp" alt="Image generated from the evolved prompt: a white skip hire truck" width="800" height="800" loading=lazy><figcaption><strong class="o">Evolved prompt</strong><p class="q">A weathered white DAF skip hire truck, branded “Midlothian Skip Hire <b>LTD</b>,” dominates a muddy construction site under overcast skies. Its blue skip, secured with chains, shows wear. <b>Green recycling logos, contact numbers, and license plate “EX52 XRT”</b> are visible. <b>Low-angle shot</b> emphasizes rugged industrial grit and commercial identity.</p></figcaption></figure>
+</div>
+<div class="trio" role="tabpanel" id="p242" aria-labelledby="t242">
+  <figure><img src="img/242_target.webp" alt="Target image: a person doing a backflip on a slackline by a lake" width="800" height="800" loading=lazy><figcaption><strong>Target image</strong><p class="m">From Flickr8K. This is the only input.</p></figcaption></figure>
+  <figure><img src="img/242_initial.webp" alt="Image generated from the best initial prompt: a person doing a backflip on a slackline by a lake" width="800" height="800" loading=lazy><figcaption><strong>Best initial prompt</strong><p class="q">Dramatic low-angle shot capturing a person mid-air during a slackline backflip, their silhouette sharply defined against a sunlit sky. Trees on either side frame the action, while sailboats with “460” text glide on a reflective lake. Sun flares and cloud textures add intensity to the adventurous moment.</p></figcaption></figure>
+  <figure><img src="img/242_ours.webp" alt="Image generated from the evolved prompt: a person doing a backflip on a slackline by a lake" width="800" height="800" loading=lazy><figcaption><strong class="o">Evolved prompt</strong><p class="q">Dramatic low-angle shot of a slackliner mid-backflip, silhouetted against a sun-drenched sky with piercing lens flares and scattered clouds. Framed by dense tree branches, sailboats marked “460” with <b>red star decals</b> glide on a reflective lake, capturing adventurous serenity at <b>golden hour</b>.</p></figcaption></figure>
+</div>
+<div class="trio" role="tabpanel" id="p402" aria-labelledby="t402">
+  <figure><img src="img/402_target.webp" alt="Target image: two signs of a Mexican restaurant" width="800" height="800" loading=lazy><figcaption><strong>Target image</strong><p class="m">From MS-COCO. This is the only input.</p></figcaption></figure>
+  <figure><img src="img/402_initial.webp" alt="Image generated from the best initial prompt: two signs of a Mexican restaurant" width="800" height="800" loading=lazy><figcaption><strong>Best initial prompt</strong><p class="q">A weathered, multi-layered sign on the left displays “Hamlin’s” above a pig logo, followed by “El Toro” and “Mexican Food” in bold red. To its right, a bright neon sign glows with “Hamlin’s El Toro Mexican Food” in green and magenta, framed by zigzag borders. Both signs stand against a cloudy sky, evoking</p></figcaption></figure>
+  <figure><img src="img/402_ours.webp" alt="Image generated from the evolved prompt: two signs of a Mexican restaurant" width="800" height="800" loading=lazy><figcaption><strong class="o">Evolved prompt</strong><p class="q">Photorealistic split-image under a cloudy, diffused sky: Left, rustic “Hamlin’s” sign with pig silhouette, “El Toro” below, and “Mexican Food” plaque; right, glowing neon red sign with green “El Toro,” <b>yellow “Mexican Food,”</b> and <b>purple</b> zigzag border - both evoke nostalgic roadside vintage charm.</p></figcaption></figure>
+</div>
+<div class="trio" role="tabpanel" id="p408" aria-labelledby="t408">
+  <figure><img src="img/408_target.webp" alt="Target image: sausages on a green outdoor grill" width="800" height="800" loading=lazy><figcaption><strong>Target image</strong><p class="m">From MS-COCO. This is the only input.</p></figcaption></figure>
+  <figure><img src="img/408_initial.webp" alt="Image generated from the best initial prompt: sausages on a green outdoor grill" width="800" height="800" loading=lazy><figcaption><strong>Best initial prompt</strong><p class="q">Vivid, photorealistic depiction of a food vendor’s grill in an outdoor market. Rows of plump, reddish sausages sizzle under direct sunlight, their surfaces glistening with fat. The green grill contrasts with the red tables and plastic cups in the background, while a person’s arm in orange gloves adds motion and context to the scene.</p></figcaption></figure>
+  <figure><img src="img/408_ours.webp" alt="Image generated from the evolved prompt: sausages on a green outdoor grill" width="800" height="800" loading=lazy><figcaption><strong class="o">Evolved prompt</strong><p class="q">A <b>low-angle, slightly elevated close-up</b> of dozens of glistening, reddish sausages sizzling in neat rows on a <b>weathered green grill</b> under bright sunlight. <b>Sharp shadows accentuate their curves.</b> Red plastic tables and a gloved hand frame the bustling street food scene, photorealistic and hyper-detailed.</p></figcaption></figure>
+</div>
+</div></section>
+<section id="video"><div class="w">
+  <h2>Watch the talk</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=sveyBTRsQcA"><img src="img/video.webp" alt="First slide of the talk" width="1280" height="720" loading="lazy"><i><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0L16 9L0 18z" fill="#fff"/></svg>Play, 3.5 minutes</i></a>
+</div></section>
+<section id="method"><div class="w">
+  <h2>How it works</h2>
+  <div class="dia" tabindex="0" role="group" aria-label="Method diagram"><img src="img/method.webp" alt="Diagram of the method. A VLM writes an initial population of prompts. In each generation, parents are selected, combined by VLM crossover and sometimes changed by VLM mutation. The text-to-image model generates images from each child prompt, and the most similar prompts survive." width="2000" height="822" loading="lazy"></div>
+  <ol class="steps">
+    <li><strong>Start.</strong> The VLM looks at the target image and writes 10 different prompts.</li>
+    <li><strong>Crossover.</strong> The VLM combines two parent prompts into a child prompt, while seeing the target.</li>
+    <li><strong>Mutation.</strong> Sometimes the VLM also edits the child to fix what does not match the target.</li>
+    <li><strong>Score.</strong> The text-to-image model generates 3 images from each child. The score is their mean similarity to the target.</li>
+    <li><strong>Select.</strong> The best 10 prompts among parents and children stay.</li>
+    <li><strong>Repeat</strong> for 5 generations and return the best prompt.</li>
+  </ol>
+</div></section>
+<section id="results"><div class="w">
+  <h2>Better on every dataset, with the same budget</h2>
+  <p>The VLM-Baseline asks the same VLM for 60 prompts and keeps the best one. PromptEvolver also evaluates 60 prompts, with the same number of generated images. The baseline stops improving after about 30 prompts, while our search keeps improving.</p>
+  <div class="res"><div><div class="tw"><table><caption class="m">CLIP similarity to the target image. Higher is better.</caption><thead><tr><th scope="col">Method</th><th scope="col">Lexica</th><th scope="col">COCO</th><th scope="col">CelebA</th><th scope="col">Flickr8K</th><th scope="col">LAION</th></tr></thead><tbody><tr class=""><th scope="row">PEZ</th><td>0.75</td><td>0.73</td><td>0.64</td><td>0.74</td><td>0.63</td></tr><tr class=""><th scope="row">VGD</th><td>0.77</td><td>0.73</td><td>0.65</td><td>0.75</td><td>0.61</td></tr><tr class=""><th scope="row">CLIP Interrogator</th><td>0.79</td><td>0.74</td><td>0.68</td><td>0.78</td><td>0.66</td></tr><tr class=""><th scope="row">STEPS</th><td>0.75</td><td>0.76</td><td>0.65</td><td>0.77</td><td>0.65</td></tr><tr class="sep"><th scope="row">PRISM</th><td>0.77</td><td>0.78</td><td>0.63</td><td>0.77</td><td>0.80</td></tr><tr class=""><th scope="row">Iterative VLM</th><td>0.78</td><td>0.79</td><td>0.65</td><td>0.78</td><td>0.82</td></tr><tr class="base"><th scope="row">VLM-Baseline</th><td>0.80</td><td>0.81</td><td>0.67</td><td>0.80</td><td>0.82</td></tr><tr class="ours"><th scope="row">PromptEvolver</th><td>0.82</td><td>0.83</td><td>0.69</td><td>0.82</td><td>0.84</td></tr></tbody></table></div>
+  <p class="note">All 20 gains over the VLM-Baseline are significant (5 datasets × 4 similarity metrics, <span style="white-space:nowrap"><i>p</i> &lt; 7 × 10<sup>−6</sup></span>).</p>
+  <p class="note m">The lower group uses the same VLM and text-to-image model as ours. PromptEvolver is the CLIP-guided variant here.</p></div><figure class="chart"><ul class="key"><li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#0a5a9c" stroke-width="2.6"/></svg>PromptEvolver, best</li><li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#0a5a9c" stroke-width="2.6" stroke-dasharray="6 4"/></svg>PromptEvolver, average</li><li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#a8402f" stroke-width="2.6"/></svg>VLM-Baseline, best</li></ul>
+<svg viewBox="0 0 520 312" role="img" aria-label="CLIP similarity against number of prompts evaluated. PromptEvolver rises from 0.81 to 0.83, while the VLM-Baseline stays at 0.81 after about 30 prompts."><path d="M46 233.6H508" stroke="#dde2e6"/><text x="38" y="238.6" text-anchor="end">0.76</text><path d="M46 176.8H508" stroke="#dde2e6"/><text x="38" y="181.8" text-anchor="end">0.78</text><path d="M46 120.0H508" stroke="#dde2e6"/><text x="38" y="125.0" text-anchor="end">0.80</text><path d="M46 63.1H508" stroke="#dde2e6"/><text x="38" y="68.1" text-anchor="end">0.82</text><text x="66.0" y="282" text-anchor="middle">10</text><text x="150.4" y="282" text-anchor="middle">20</text><text x="234.8" y="282" text-anchor="middle">30</text><text x="319.2" y="282" text-anchor="middle">40</text><text x="403.6" y="282" text-anchor="middle">50</text><text x="488.0" y="282" text-anchor="middle">60</text><path d="M46 262H508" stroke="#17212b" stroke-width="1.5"/><text x="277.0" y="306" text-anchor="middle" class="ax">Number of prompts evaluated</text><path d="M60.0 77.6h6m-6 0m3 0V118.5m-3 0h6" stroke="#a8402f" fill="none" opacity=".6"/><path d="M144.4 65.4h6m-6 0m3 0V105.7m-3 0h6" stroke="#a8402f" fill="none" opacity=".6"/><path d="M228.8 62.3h6m-6 0m3 0V102.6m-3 0h6" stroke="#a8402f" fill="none" opacity=".6"/><path d="M313.2 61.4h6m-6 0m3 0V101.8m-3 0h6" stroke="#a8402f" fill="none" opacity=".6"/><path d="M397.6 61.4h6m-6 0m3 0V101.8m-3 0h6" stroke="#a8402f" fill="none" opacity=".6"/><path d="M482.0 61.1h6m-6 0m3 0V101.5m-3 0h6" stroke="#a8402f" fill="none" opacity=".6"/><polyline points="63.0,98.1 147.4,85.6 231.8,82.5 316.2,81.6 400.6,81.6 485.0,81.3" fill="none" stroke="#a8402f" stroke-width="2.6"/><circle cx="63.0" cy="98.1" r="4" fill="#a8402f" stroke="#a8402f" stroke-width="1.8"/><circle cx="147.4" cy="85.6" r="4" fill="#a8402f" stroke="#a8402f" stroke-width="1.8"/><circle cx="231.8" cy="82.5" r="4" fill="#a8402f" stroke="#a8402f" stroke-width="1.8"/><circle cx="316.2" cy="81.6" r="4" fill="#a8402f" stroke="#a8402f" stroke-width="1.8"/><circle cx="400.6" cy="81.6" r="4" fill="#a8402f" stroke="#a8402f" stroke-width="1.8"/><circle cx="485.0" cy="81.3" r="4" fill="#a8402f" stroke="#a8402f" stroke-width="1.8"/><path d="M66.0 204.6h6m-6 0m3 0V253.5m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M150.4 124.8h6m-6 0m3 0V169.1m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M234.8 89.3h6m-6 0m3 0V131.3m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M319.2 66.0h6m-6 0m3 0V106.9m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M403.6 48.9h6m-6 0m3 0V89.3m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M488.0 37.6h6m-6 0m3 0V76.8m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><polyline points="69.0,229.0 153.4,146.9 237.8,110.3 322.2,86.4 406.6,69.1 491.0,57.2" fill="none" stroke="#0a5a9c" stroke-width="1.8" stroke-dasharray="6 4"/><circle cx="69.0" cy="229.0" r="4" fill="#fff" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="153.4" cy="146.9" r="4" fill="#fff" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="237.8" cy="110.3" r="4" fill="#fff" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="322.2" cy="86.4" r="4" fill="#fff" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="406.6" cy="69.1" r="4" fill="#fff" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="491.0" cy="57.2" r="4" fill="#fff" stroke="#0a5a9c" stroke-width="1.8"/><path d="M63.0 74.5h6m-6 0m3 0V117.7m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M147.4 53.5h6m-6 0m3 0V95.0m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M231.8 39.3h6m-6 0m3 0V79.6m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M316.2 28.8h6m-6 0m3 0V68.0m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M400.6 24.5h6m-6 0m3 0V63.1m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><path d="M485.0 19.7h6m-6 0m3 0V58.3m-3 0h6" stroke="#0a5a9c" fill="none" opacity=".6"/><polyline points="66.0,96.1 150.4,74.2 234.8,59.4 319.2,48.4 403.6,43.8 488.0,39.0" fill="none" stroke="#0a5a9c" stroke-width="2.6"/><circle cx="66.0" cy="96.1" r="4" fill="#0a5a9c" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="150.4" cy="74.2" r="4" fill="#0a5a9c" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="234.8" cy="59.4" r="4" fill="#0a5a9c" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="319.2" cy="48.4" r="4" fill="#0a5a9c" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="403.6" cy="43.8" r="4" fill="#0a5a9c" stroke="#0a5a9c" stroke-width="1.8"/><circle cx="488.0" cy="39.0" r="4" fill="#0a5a9c" stroke="#0a5a9c" stroke-width="1.8"/></svg>
+<figcaption class="m">CLIP similarity, mean over 100 COCO images. Error bars show the standard error.</figcaption></figure></div>
+  <div class="cmp tw"><table><caption class="m">Results from people and from independent models.</caption><thead><tr><th scope="col">Evaluation</th><th scope="col" class="o">PromptEvolver</th><th scope="col">VLM-Baseline</th></tr></thead><tbody>
+  <tr><th scope="row">Human votes<small>94 labelers, <span style="white-space:nowrap"><i>p</i> = 0.003</span></small></th><td>521</td><td>435</td></tr>
+  <tr><th scope="row">VLM judge<small>win rate, independent model</small></th><td>58.5%</td><td>41.5%</td></tr>
+  <tr><th scope="row">Visual question answering<small>accuracy</small></th><td>0.707</td><td>0.686</td></tr></tbody></table></div>
+</div></section>
+<section id="editing"><div class="w">
+  <h2>Edit the prompt, edit the image</h2>
+  <p>The result is plain text, so changing one word edits the image. An independent VLM judges that our edit keeps the original design better than a short prompt for 10 of 12 objects, with no fixed seed.</p>
+  <div class="trio" style="margin-top:28px">
+    <figure><img src="img/jacket_target.webp" alt="Target image: a red hooded jacket with a small logo and a black sleeve patch" width="800" height="800" loading=lazy><figcaption><strong>Target image</strong><p class="q">Recovered prompt: “… a vibrant <b class="r">red</b> softshell hooded jacket …”</p></figcaption></figure>
+    <figure><img src="img/jacket_ours.webp" alt="A blue hooded jacket that keeps the logo and the sleeve patch" width="800" height="800" loading=lazy><figcaption><strong class="o">Our edited prompt</strong><p class="q">“… a vibrant <b>blue</b> softshell hooded jacket … White leaping rabbit logo on left chest, black rectangular sleeve patch …”</p></figcaption></figure>
+    <figure><img src="img/jacket_short.webp" alt="A different blue jacket without the logo" width="800" height="800" loading=lazy><figcaption><strong style="color:var(--base)">Short prompt only</strong><p class="q">“a blue jacket”</p></figcaption></figure>
+  </div>
+</div></section>
+<section><div class="w">
+  <h2>Limitation</h2>
+  <p>Every image needs its own search. It takes 153 seconds per image, against 140 seconds for the VLM-Baseline with the same budget (9% more).</p>
+</div></section>
+<section id="cite"><div class="w">
+  <h2>Cite our paper</h2>
+  <div class="bib"><pre tabindex="0">@inproceedings{buchnick2027promptevolver,
+  title     = {PromptEvolver: Prompt Inversion through Evolutionary
+               Optimization in Natural-Language Space},
+  author    = {Buchnick, Asaf and Shamsian, Aviv and Navon, Aviv
+               and Fetaya, Ethan},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on
+               Applications of Computer Vision (WACV)},
+  year      = {2027}
+}</pre><button type="button" aria-live="polite">Copy</button></div>
+</div></section>
+</main>
+<footer><div class="w">Target images come from the public datasets used in the paper. <a href="https://arxiv.org/abs/2604.06061">Paper</a>, <a href="https://github.com/abuchnick/PromptEvolver">code</a>.</div></footer>
+<script>
+document.documentElement.classList.add('js');
+const tabs=[...document.querySelectorAll('[role=tab]')],show=t=>tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on});
+show(tabs[0]);
+tabs.forEach((b,i)=>{b.onclick=()=>show(b);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];show(n);n.focus();e.preventDefault()}}});
+const v=document.querySelector('.vid');
+v.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const d=document.createElement('div');d.className='vid';d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/sveyBTRsQcA?autoplay=1&rel=0" title="PromptEvolver talk" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';v.replaceWith(d);d.firstChild.focus()});
+const c=document.querySelector('.bib button');
+c.onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector('.bib pre').textContent);c.textContent='Copied'}catch{getSelection().selectAllChildren(document.querySelector('.bib pre'));c.textContent='Press Ctrl+C'}setTimeout(()=>c.textContent='Copy',2000)};
+</script>
+</body>
+</html>
