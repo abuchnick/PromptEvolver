@@ -22,7 +22,8 @@ cd PromptEvolver
 pip install -r requirements.txt
 ```
 
-**Requirements:** CUDA-capable GPU with 16GB+ VRAM. For lower VRAM, add `--offload-to-cpu`.
+**Requirements:** Python 3.11 or newer (tested with 3.13) and a CUDA GPU. With the default models, the
+search ran within 40 GB of GPU memory, or 32 GB with `--offload-to-cpu` (slower). 24 GB was not enough.
 
 ## Quick Start
 

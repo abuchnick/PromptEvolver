@@ -15,7 +15,7 @@ pip install -r evaluation/requirements.txt
 
 # A second environment for the steps that use vLLM
 python -m venv .venv-vllm
-.venv-vllm/bin/pip install vllm pandas pydantic
+.venv-vllm/bin/pip install vllm==0.21.0 transformers==5.8.1 pandas pydantic accelerate
 ```
 
 The answering and judging model is InternVL3.5-30B-A3B. In bfloat16 the weights take about 60 GB, so
