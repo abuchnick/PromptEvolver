@@ -23,9 +23,7 @@ pip install -r requirements.txt
 ```
 
 **Requirements:** Python 3.11 or newer (tested with 3.13) and a CUDA GPU. With the default models, the
-search ran within 40 GB of GPU memory, or 32 GB with `--offload-to-cpu` (slower). 24 GB was not enough.
-
-## Quick Start
+search ran within 40 GB of GPU memory, or 32 GB with `--offload-to-cpu` (slower).
 
 Run all commands from the repository root (`run_dataset.py` shells out to `src/evo_pipeline.py`).
 
